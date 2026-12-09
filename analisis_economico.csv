@@ -1,0 +1,25 @@
+﻿Escenario,Precio_SiO2,USD_kg,kg_SiO2_por_t,Sobrecosto_USD_t,Sobrecosto_pct,Sobrecosto_USD_km_carril,Reduccion_rodera_pct,Criterio_vida,Vida_relativa,Costo_por_ESAL_relativo,Precio_equilibrio_USD_kg
+E2a · 3.0 % nano-SiO2 15 nm,bajo,5.0,1.65,9.75,8.1,4182.0,46.7,ley potencial b=0.40,4.83,0.224,277.6
+E2a · 3.0 % nano-SiO2 15 nm,bajo,5.0,1.65,9.75,8.1,4182.0,46.7,Burgers lineal b=1 (conservador),1.88,0.575,63.1
+E2a · 3.0 % nano-SiO2 15 nm,base,10.0,1.65,18.0,15.0,7720.0,46.7,ley potencial b=0.40,4.83,0.238,277.6
+E2a · 3.0 % nano-SiO2 15 nm,base,10.0,1.65,18.0,15.0,7720.0,46.7,Burgers lineal b=1 (conservador),1.88,0.612,63.1
+E2a · 3.0 % nano-SiO2 15 nm,alto,30.0,1.65,51.0,42.5,21873.0,46.7,ley potencial b=0.40,4.83,0.295,277.6
+E2a · 3.0 % nano-SiO2 15 nm,alto,30.0,1.65,51.0,42.5,21873.0,46.7,Burgers lineal b=1 (conservador),1.88,0.758,63.1
+E2b · 4.0 % nano-SiO2 15 nm,bajo,5.0,2.2,12.5,10.4,5361.0,51.3,ley potencial b=0.40,6.03,0.183,273.7
+E2b · 4.0 % nano-SiO2 15 nm,bajo,5.0,2.2,12.5,10.4,5361.0,51.3,Burgers lineal b=1 (conservador),2.05,0.539,56.6
+E2b · 4.0 % nano-SiO2 15 nm,base,10.0,2.2,23.5,19.6,10079.0,51.3,ley potencial b=0.40,6.03,0.198,273.7
+E2b · 4.0 % nano-SiO2 15 nm,base,10.0,2.2,23.5,19.6,10079.0,51.3,Burgers lineal b=1 (conservador),2.05,0.583,56.6
+E2b · 4.0 % nano-SiO2 15 nm,alto,30.0,2.2,67.5,56.2,28949.0,51.3,ley potencial b=0.40,6.03,0.259,273.7
+E2b · 4.0 % nano-SiO2 15 nm,alto,30.0,2.2,67.5,56.2,28949.0,51.3,Burgers lineal b=1 (conservador),2.05,0.762,56.6
+E2c · 3.0 % SiO2 micrométrica 1 µm,bajo,5.0,1.65,9.75,8.1,4182.0,4.4,ley potencial b=0.40,1.12,0.965,7.8
+E2c · 3.0 % SiO2 micrométrica 1 µm,bajo,5.0,1.65,9.75,8.1,4182.0,4.4,Burgers lineal b=1 (conservador),1.05,1.03,2.7
+E2c · 3.0 % SiO2 micrométrica 1 µm,base,10.0,1.65,18.0,15.0,7720.0,4.4,ley potencial b=0.40,1.12,1.027,7.8
+E2c · 3.0 % SiO2 micrométrica 1 µm,base,10.0,1.65,18.0,15.0,7720.0,4.4,Burgers lineal b=1 (conservador),1.05,1.095,2.7
+E2c · 3.0 % SiO2 micrométrica 1 µm,alto,30.0,1.65,51.0,42.5,21873.0,4.4,ley potencial b=0.40,1.12,1.272,7.8
+E2c · 3.0 % SiO2 micrométrica 1 µm,alto,30.0,1.65,51.0,42.5,21873.0,4.4,Burgers lineal b=1 (conservador),1.05,1.357,2.7
+E3 · 6.0 % nano-SiO2 aglomerada,bajo,5.0,3.3,18.0,15.0,7720.0,29.7,ley potencial b=0.40,2.42,0.475,51.2
+E3 · 6.0 % nano-SiO2 aglomerada,bajo,5.0,3.3,18.0,15.0,7720.0,29.7,Burgers lineal b=1 (conservador),1.42,0.81,14.8
+E3 · 6.0 % nano-SiO2 aglomerada,base,10.0,3.3,34.5,28.8,14796.0,29.7,ley potencial b=0.40,2.42,0.532,51.2
+E3 · 6.0 % nano-SiO2 aglomerada,base,10.0,3.3,34.5,28.8,14796.0,29.7,Burgers lineal b=1 (conservador),1.42,0.907,14.8
+E3 · 6.0 % nano-SiO2 aglomerada,alto,30.0,3.3,100.5,83.7,43102.0,29.7,ley potencial b=0.40,2.42,0.759,51.2
+E3 · 6.0 % nano-SiO2 aglomerada,alto,30.0,3.3,100.5,83.7,43102.0,29.7,Burgers lineal b=1 (conservador),1.42,1.294,14.8

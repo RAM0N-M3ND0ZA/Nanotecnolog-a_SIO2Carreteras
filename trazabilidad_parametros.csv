@@ -1,0 +1,51 @@
+﻿Simbolo,Parametro,Valor,Unidad,Clasificacion,Fuente
+T_aire,"Temperatura máxima del aire, Chinandega (norma 1971-2015)",38.3,°C,[DATO PUBLICADO],"Castillo Peralta (2023), datos INETER"
+T_pav,Temperatura crítica de pavimento a 20 mm,61.0,°C,[PARÁMETRO DERIVADO],"Modelo SHRP/Superpave (Huber, 1994) aplicado a T_aire"
+η0(60 °C),Viscosidad absoluta del AC-30 a 60 °C,300.0,Pa·s,[DATO PUBLICADO],Carrillo González & Chávez Chávez (2017)
+G*/senδ(64 °C),"Factor de ahuellamiento del ligante control (VG-30, PG 64-22)",1.1,kPa,[DATO PUBLICADO],Bhat & Mir (2019); rango 1.0–1.2 kPa (Tabla B3) -> punto medio
+β,Susceptibilidad térmica: ln(G*/senδ) decrece β por °C (≈ ½ por grado PG de 6 °C),0.1155,1/°C,[SUPUESTO DE DISEÑO],Regla empírica Superpave; calibrar con barrido DSR del AC-30 local
+ω,Frecuencia angular del ensayo DSR,10.0,rad/s,[DATO PUBLICADO],AASHTO T 315
+τ_MSCR,Esfuerzo de corte MSCR,3.2,kPa,[DATO PUBLICADO],AASHTO T 350
+"G*/senδ_mín,orig",Umbral ligante original,1.0,kPa,[DATO PUBLICADO],AASHTO M 320
+"G*/senδ_mín,RTFO",Umbral residuo RTFO,2.2,kPa,[DATO PUBLICADO],AASHTO M 320
+"Jnr3.2,máx",Límites de Jnr3.2 por nivel de tránsito S/H/V,4.5 / 2.0 / 1.0,1/kPa,[DATO PUBLICADO],"AASHTO M 332 (norma de referencia, complementa T 350)"
+d,Diámetro de la nanopartícula de diseño,15.0,nm,[DATO PUBLICADO],"Sukhija et al. (2021); rango 15–20 nm en E01, E05, E14, E15"
+S_BET,Área superficial específica reportada,180–200,m²/g,[DATO PUBLICADO],Cheraghian et al. (2021); Taherkhani & Afroozi (2017)
+ρ_SiO2,Densidad de la sílice amorfa,2.2,g/cm³,[SUPUESTO DE DISEÑO],Valor de manual para sílice amorfa
+ρ_b,Densidad del ligante AC-30,1.03,g/cm³,[SUPUESTO DE DISEÑO],Valor típico de ligante
+D_agl,Diámetro equivalente de los aglomerados,1000.0,nm,[SUPUESTO DE DISEÑO],"‘Aglomerados micrométricos’ (Chen et al., 2021): se toma 1 µm"
+φ_opt,Dosis óptima (consenso de la síntesis),3.0–4.0,% peso,[DATO PUBLICADO],"E01–E15: 9 estudios 3.0 %, 4 estudios 4.0 %"
+φ_agl,Dosis con 50 % de la sílice aglomerada,5.0,% peso,[PARÁMETRO DERIVADO],"Límite inferior del umbral publicado 5–6 % (Chen et al., 2021; Ezzat et al., 2016)"
+P,Carga por eje simple equivalente (ESAL),80.0,kN,[SUPUESTO DE DISEÑO],"Normativa estándar de tránsito pesado (Tabla B3; Huang, 2004)"
+f,Frecuencia del pulso de carga,10.0,Hz,[SUPUESTO DE DISEÑO],Tabla B3 del proyecto
+t_p,Duración del pulso haversine = 1/f,0.1,s,[PARÁMETRO DERIVADO],1/f
+t_r,Reposo entre pulsos (protocolo de carga repetida 0.1/0.9 s),0.9,s,[SUPUESTO DE DISEÑO],Protocolo típico de ensayo de deformación repetida
+p,"Presión de contacto llanta-pavimento (eje 80 kN, ruedas duales de 20 kN)",0.7,MPa,[SUPUESTO DE DISEÑO],"Valor típico de diseño (Huang, 2004)"
+"E1,mix",Módulo elástico instantáneo (Maxwell) de la mezcla a 61 °C,200.0,MPa,[SUPUESTO DE DISEÑO],"Orden de magnitud de mezclas densas a alta T (Alhelyani & Zhang, 2023)"
+"E2,mix",Módulo retardado (Kelvin-Voigt) de la mezcla a 61 °C,50.0,MPa,[SUPUESTO DE DISEÑO],Ídem
+"η2,mix",Viscosidad del Kelvin-Voigt de la mezcla,5.0,MPa·s,[SUPUESTO DE DISEÑO],Ídem (tiempo de retardo η2/E2 = 0.1 s)
+b,Exponente de la ley potencial ε_p = a·N^b,0.4,-,[SUPUESTO DE DISEÑO],"Rango típico 0.2–0.5 en ensayos de carga repetida (Kumar, 2025); se hace sensibilidad"
+h_AC,Espesor de carpeta asfáltica,50.0,mm,[SUPUESTO DE DISEÑO],Carpeta típica de 5 cm
+RD_lim,Profundidad de rodera terminal,12.5,mm,[SUPUESTO DE DISEÑO],Criterio usual de rehabilitación
+N_ref,Tránsito de diseño (ESAL) en que la línea base llega a RD_lim,1000000.0,ciclos,[SUPUESTO DE DISEÑO],Condición de referencia normalizada (Tabla B3: escala 10^3–10^6)
+"G1,b",Módulo instantáneo (Maxwell) del ligante a 61 °C,50.0,kPa,[SUPUESTO DE DISEÑO],Orden de magnitud; no afecta Jnr ni G*/senδ (solo δ y %R)
+"τ2,b",Tiempo de retardo Kelvin-Voigt del ligante,0.1,s,[SUPUESTO DE DISEÑO],Se fija ωτ2 = 1 (máxima contribución al módulo de pérdida)
+P_b,Contenido de ligante en la mezcla,5.5,% peso mezcla,[SUPUESTO DE DISEÑO],Valor típico de diseño Marshall
+C_SiO2,Precio de nano-SiO2 grado industrial (escenario base),10.0,USD/kg,[SUPUESTO DE DISEÑO],Cotizar localmente; sensibilidad 5–30 USD/kg
+C_mix,Costo de mezcla asfáltica colocada (AC-30),120.0,USD/t,[SUPUESTO DE DISEÑO],Orden de magnitud regional; actualizar con precios MTI/FOMAV
+C_disp,"Sobrecosto de dispersión por cizalla alta (4000 rpm, 160 °C, 60 min)",1.5,USD/t mezcla,[SUPUESTO DE DISEÑO],Energía + tiempo de planta
+ρ_mix,Densidad de mezcla compactada,2.35,t/m³,[SUPUESTO DE DISEÑO],Valor típico
+w_carril,Ancho de carril,3.65,m,[SUPUESTO DE DISEÑO],Carril estándar
+ΔG*/senδ E01,"Bhat & Mir (2019): 3.0 % SiO2, 17.5 nm, 64 °C",58.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). VG-30 PG 64-22 ≈ AC-30
+ΔJnr3.2 E01,"Bhat & Mir (2019): 3.0 % SiO2, 17.5 nm, 64 °C",-42.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). VG-30 PG 64-22 ≈ AC-30
+ΔG*/senδ E03,"Cheraghian et al. (2021): 2.5 % SiO2, 12.0 nm, 58 °C",83.0,%,[DATO PUBLICADO],"Tabla 4 (Fase 2). 1.12→2.05 kPa; óptimo 2–3 % (se usa 2.5 %, barra 2–3 %)"
+ΔJnr3.2 E04,"Sukhija et al. (2021): 3.0 % SiO2, 15.0 nm, 64 °C",-49.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). VG-30/VG-40
+ΔG*/senδ E08,"Mohammed & Abed (2023): 4.0 % SiO2, 25.0 nm, 64 °C",52.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). Pen 40/50; T no reportada en la matriz (se asume 64 °C)
+Δ rodera E02,"Chen et al. (2021): 4.0 % SiO2, 20.0 nm, 60 °C",-38.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). Rueda de Hamburgo (mezcla)
+ΔG*/senδ E06,"Kaur (2022): 3.0 % SiO2, 20.0 nm, 64 °C",65.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). Híbrido con Sasobit
+ΔJnr3.2 E07,"Lushinga et al. (2022): 2.0 % SiO2, 22.5 nm, 70 °C",-54.0,%,[DATO PUBLICADO],Tabla 4 (Fase 2). Híbrido con caucho
+k_G,Coeficiente de rigidización interfacial (G*/senδ),0.001203,g/m² por %,[PARÁMETRO DERIVADO],"Calibrado con E01 (Bhat & Mir, 2019: +58 % a 3 %)"
+k_J,Coeficiente de reducción interfacial de Jnr3.2,0.001166,g/m² por %,[PARÁMETRO DERIVADO],"Calibrado con E01 (Bhat & Mir, 2019: −42 % a 3 %)"
+w_agl,Ancho de la transición de aglomeración,0.7569,% peso,[PARÁMETRO DERIVADO],"Derivado: w que minimiza la dosis del pico de desempeño (pico ≈ 4 %, dentro del óptimo publicado 3–4 %)"
+S(15 nm),Área específica geométrica a 15 nm,181.8,m²/g,[PARÁMETRO DERIVADO],S = 6/(ρ·d); contraste con BET publicada 180–200 m²/g
+"η1,mix",Viscosidad irrecuperable efectiva de la mezcla base a 61 °C,35.166,MPa·s,[PARÁMETRO DERIVADO],De RD(N_ref) = RD_lim con a = ∫σdt/η1 (deformación viscosa del 1.er ciclo)

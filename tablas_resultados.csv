@@ -1,0 +1,6 @@
+﻿Escenario,Grupo,SiO2_%,d_nm,S_m2_g,Frac_aglomerada_%,Area_interfacial,Razon_G,Razon_Jnr,G*/senδ_61C_kPa,G*/senδ_64C_kPa,Jnr3.2_61C_1/kPa,Jnr3.2_64C_1/kPa,Jnr3.2_MSCR_sim_61C,%R_MSCR_sim_61C,Nivel_transito_M332_61C,Tc_PG_continua_C,Grado_PG_sup,a_ley_potencial,eps_p_Nref_microstrain,Rodera_Nref_mm,Reduccion_rodera_%,Vida_relativa_b0.40,Vida_relativa_lineal_b1
+E1 · AC-30 convencional (0 %),Escenario 1,0.0,15.0,181.8,0.0,0.0,1.0,1.0,1.556,1.1,3.741,5.291,3.721,13.1,S (estándar),64.8,PG 64,9.9528e-04,250003.0,12.5,0.0,1.0,1.0
+E2a · 3.0 % nano-SiO2 15 nm,Escenario 2,3.0,15.0,181.8,6.6,509.7,1.671,0.533,2.599,1.838,1.994,2.819,1.982,16.3,H (pesado),69.3,PG 64,5.3031e-04,133207.0,6.66,46.7,4.83,1.88
+E2b · 4.0 % nano-SiO2 15 nm,Escenario 2,4.0,15.0,181.8,21.1,576.4,1.774,0.487,2.76,1.952,1.823,2.578,1.812,17.1,H (pesado),69.8,PG 64,4.8496e-04,121817.0,6.09,51.3,6.03,2.05
+E2c · 3.0 % SiO2 micrométrica 1 µm,Escenario 2 (referencia micro),3.0,1000.0,2.7,6.6,8.2,1.046,0.956,1.627,1.15,3.578,5.06,3.559,13.0,S (estándar),65.2,PG 64,9.5186e-04,239097.0,11.95,4.4,1.12,1.05
+E3 · 6.0 % nano-SiO2 aglomerada,Escenario 3,6.0,15.0,181.8,78.9,242.7,1.386,0.703,2.155,1.524,2.628,3.717,2.614,13.8,S (estándar),67.6,PG 64,6.9921e-04,175632.0,8.78,29.7,2.42,1.42

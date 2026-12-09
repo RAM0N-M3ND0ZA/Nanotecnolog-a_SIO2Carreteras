@@ -1,0 +1,9 @@
+﻿ID,Estudio,Propiedad,Dosis_pct,d_nm,T_C,Observado_pct,Predicho_pct,Error_rel_pct,Uso,Rango_pred,Nota
+E01,Bhat & Mir (2019),ΔG*/senδ,3.0,17.5,64,58.0,58.0,-0.0,Calibración,,VG-30 PG 64-22 ≈ AC-30
+E01,Bhat & Mir (2019),ΔJnr3.2,3.0,17.5,64,-42.0,-42.0,0.0,Calibración,,VG-30 PG 64-22 ≈ AC-30
+E03,Cheraghian et al. (2021),ΔG*/senδ,2.5,12.0,58,83.0,70.9,-14.7,Validación independiente,"(57.29503156558362, 82.91678869268668)","1.12→2.05 kPa; óptimo 2–3 % (se usa 2.5 %, barra 2–3 %)"
+E04,Sukhija et al. (2021),ΔJnr3.2,3.0,15.0,64,-49.0,-46.7,4.7,Validación independiente,,VG-30/VG-40
+E08,Mohammed & Abed (2023),ΔG*/senδ,4.0,25.0,64,52.0,48.5,-6.8,Validación independiente,,Pen 40/50; T no reportada en la matriz (se asume 64 °C)
+E02,Chen et al. (2021),Δ rodera (mezcla),4.0,20.0,60,-38.0,-42.4,-11.6,Validación independiente,,Rueda de Hamburgo (mezcla)
+E06,Kaur (2022),ΔG*/senδ,3.0,20.0,64,65.0,51.2,-21.2,Fuera de dominio (híbrido),,Híbrido con Sasobit
+E07,Lushinga et al. (2022),ΔJnr3.2,2.0,22.5,70,-54.0,-26.0,51.9,Fuera de dominio (híbrido),,Híbrido con caucho
