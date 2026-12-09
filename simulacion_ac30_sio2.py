@@ -11,10 +11,10 @@ Estructura del script
 ---------------------
   0. Parámetros y trazabilidad ([DATO PUBLICADO] / [PARÁMETRO DERIVADO] /
      [SUPUESTO DE DISEÑO]).
-  1. Módulo 1 — Reología Superpave a alta temperatura (55–75 °C):
+  1. Módulo 1 — Reología Superpave a alta temperatura (55–76 °C):
      G*/sen δ y Jnr3.2 en función de T, dosis φ y diámetro d de la SiO2,
      con rigidización interfacial ∝ área superficial específica (BET) y
-     penalización por aglomeración (φ ≥ 5 %).
+     penalización por aglomeración (umbral completo al 6.0 %).
   2. Módulo 2 — Deformación permanente viscoelástica (61 °C):
      2A. Burgers (4 elementos) a escala de ligante -> simulación MSCR
          (AASHTO T 350) -> Jnr3.2 y %R.
@@ -42,11 +42,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
-from scipy.optimize import brentq, minimize_scalar
+from scipy.optimize import minimize_scalar
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, FixedLocator
 
 # -----------------------------------------------------------------------------
 # Rutas de salida
@@ -99,17 +100,17 @@ registrar("Jnr3.2,máx", "Límites de Jnr3.2 por nivel de tránsito S/H/V", "4.5
 # --- Nanopartícula (PRISMA) ---------------------------------------------------
 D_NANO = registrar("d", "Diámetro de la nanopartícula de diseño", 15.0, "nm", PUB,
                    "Sukhija et al. (2021); rango 15–20 nm en E01, E05, E14, E15")
-S_BET_PUB = registrar("S_BET", "Área superficial específica reportada", "180–200", "m²/g", PUB,
+S_BET_PUB = registrar("S_BET", "Área superficial específica reportada", 200.0, "m²/g", PUB,
                       "Cheraghian et al. (2021); Taherkhani & Afroozi (2017)")
 RHO_SIO2 = registrar("ρ_SiO2", "Densidad de la sílice amorfa", 2.20, "g/cm³", SUP,
                      "Valor de manual para sílice amorfa")
 RHO_BIN = registrar("ρ_b", "Densidad del ligante AC-30", 1.03, "g/cm³", SUP, "Valor típico de ligante")
 D_AGL = registrar("D_agl", "Diámetro equivalente de los aglomerados", 1000.0, "nm", SUP,
-                  "‘Aglomerados micrométricos’ (Chen et al., 2021): se toma 1 µm")
+                  "‘Aglomerados micrométricos’ al 6.0 % (Chen et al., 2021): se toma 1 µm")
 PHI_OPT = registrar("φ_opt", "Dosis óptima (consenso de la síntesis)", "3.0–4.0", "% peso", PUB,
                     "E01–E15: 9 estudios 3.0 %, 4 estudios 4.0 %")
-PHI_AGL50 = registrar("φ_agl", "Dosis con 50 % de la sílice aglomerada", 5.0, "% peso", DER,
-                      "Límite inferior del umbral publicado 5–6 % (Chen et al., 2021; Ezzat et al., 2016)")
+PHI_AGL50 = registrar("φ_agl", "Punto de inflexión de transición hacia aglomeración", 5.0, "% peso", DER,
+                      "Transición logística previa al umbral completo del 6.0 % (Chen et al., 2021)")
 
 # --- Carga y mezcla (Módulo 2B) ----------------------------------------------
 P_EJE = registrar("P", "Carga por eje simple equivalente (ESAL)", 80.0, "kN", SUP,
@@ -121,13 +122,13 @@ T_REPOSO = registrar("t_r", "Reposo entre pulsos (protocolo de carga repetida 0.
 P_CONTACTO = registrar("p", "Presión de contacto llanta-pavimento (eje 80 kN, ruedas duales de 20 kN)",
                        0.70, "MPa", SUP, "Valor típico de diseño (Huang, 2004)")
 E1_MIX = registrar("E1,mix", "Módulo elástico instantáneo (Maxwell) de la mezcla a 61 °C", 200.0,
-                   "MPa", SUP, "Orden de magnitud de mezclas densas a alta T (Alhelyani & Zhang, 2023)")
+                   "MPa", SUP, "Orden de magnitud de mezclas densas a alta T (Huang, 2004)")
 E2_MIX = registrar("E2,mix", "Módulo retardado (Kelvin-Voigt) de la mezcla a 61 °C", 50.0, "MPa",
-                   SUP, "Ídem")
+                   SUP, "Orden de magnitud viscoelástico en pavimentos flexibles (Huang, 2004)")
 ETA2_MIX = registrar("η2,mix", "Viscosidad del Kelvin-Voigt de la mezcla", 5.0, "MPa·s", SUP,
-                     "Ídem (tiempo de retardo η2/E2 = 0.1 s)")
+                     "Tiempo de retardo η2/E2 = 0.1 s (Huang, 2004)")
 B_EXP = registrar("b", "Exponente de la ley potencial ε_p = a·N^b", 0.40, "-", SUP,
-                  "Rango típico 0.2–0.5 en ensayos de carga repetida (Kumar, 2025); se hace sensibilidad")
+                  "Rango típico 0.2–0.5 en ensayos de carga repetida (Albayati et al., 2024; Huang, 2004)")
 H_AC = registrar("h_AC", "Espesor de carpeta asfáltica", 50.0, "mm", SUP, "Carpeta típica de 5 cm")
 RD_LIM = registrar("RD_lim", "Profundidad de rodera terminal", 12.5, "mm", SUP,
                    "Criterio usual de rehabilitación")
@@ -148,7 +149,7 @@ REGISTRO_ECON = dict(
                           "USD/kg", SUP, "Cotizar localmente; sensibilidad 5–30 USD/kg"),
     precio_sio2_rango=(5.0, 30.0),
     costo_mezcla=registrar("C_mix", "Costo de mezcla asfáltica colocada (AC-30)", 120.0, "USD/t", SUP,
-                           "Orden de magnitud regional; actualizar con precios MTI/FOMAV"),
+                           "Orden de magnitud regional; actualizar con precios UNI / MTI"),
     costo_dispersion=registrar("C_disp", "Sobrecosto de dispersión por cizalla alta (4000 rpm, 160 °C, 60 min)",
                                1.5, "USD/t mezcla", SUP, "Energía + tiempo de planta"),
     densidad_mezcla=registrar("ρ_mix", "Densidad de mezcla compactada", 2.35, "t/m³", SUP, "Valor típico"),
@@ -255,9 +256,9 @@ def dosis_pico(k_G: float, w: float, d_nm: float = D_NANO) -> float:
 def derivar_w_agl(k_G: float) -> float:
     """Deriva el ancho w de la logística de aglomeración.
 
-    Con el 50 % de aglomeración fijado en 5.0 % (dato publicado), el máximo de
-    desempeño no puede caer por debajo de ≈4 %. Se toma el w que minimiza la dosis del
-    pico, es decir, la forma que mejor reproduce el óptimo publicado (3–4 %).
+    Con el punto medio de transición fijado en 5.0 % (hacia la aglomeración completa
+    al 6.0 %, Chen et al., 2021), el máximo de desempeño no puede caer por debajo de ≈4 %.
+    Se toma el w que minimiza la dosis del pico, reproduciendo el óptimo publicado (3–4 %).
     """
     return minimize_scalar(lambda w: dosis_pico(k_G, w), bounds=(0.2, 1.5), method="bounded",
                            options={"xatol": 1e-6}).x
@@ -291,7 +292,7 @@ registrar("k_J", "Coeficiente de reducción interfacial de Jnr3.2", round(K_J, 6
 registrar("w_agl", "Ancho de la transición de aglomeración", round(W_AGL, 4), "% peso", DER,
           "Derivado: w que minimiza la dosis del pico de desempeño (pico ≈ 4 %, dentro del óptimo publicado 3–4 %)")
 registrar("S(15 nm)", "Área específica geométrica a 15 nm", round(float(area_especifica(15)), 1), "m²/g", DER,
-          "S = 6/(ρ·d); contraste con BET publicada 180–200 m²/g")
+          "S = 6/(ρ·d); contraste con BET publicada de 200 m²/g")
 
 
 # =============================================================================
@@ -403,12 +404,12 @@ def vida_relativa(rJ, b=B_EXP):
 # 3. ESCENARIOS
 # =============================================================================
 ESCENARIOS = [
-    # nombre,                          φ,   d (nm),  grupo
-    ("E1 · AC-30 convencional (0 %)",   0.0, D_NANO, "Escenario 1"),
-    ("E2a · 3.0 % nano-SiO2 15 nm",      3.0, D_NANO, "Escenario 2"),
-    ("E2b · 4.0 % nano-SiO2 15 nm",      4.0, D_NANO, "Escenario 2"),
+    # nombre,                            φ,   d (nm),  grupo
+    ("E1 · AC-30 convencional (0 %)",     0.0, D_NANO, "Escenario 1"),
+    ("E2a · 3.0 % nano-SiO2 15 nm",        3.0, D_NANO, "Escenario 2"),
+    ("E2b · 4.0 % nano-SiO2 15 nm",        4.0, D_NANO, "Escenario 2"),
     ("E2c · 3.0 % SiO2 micrométrica 1 µm", 3.0, 1000.0, "Escenario 2 (referencia micro)"),
-    ("E3 · 6.0 % nano-SiO2 aglomerada",  6.0, D_NANO, "Escenario 3"),
+    ("E3 · 6.0 % nano-SiO2 aglomerada",    6.0, D_NANO, "Escenario 3"),
 ]
 COLORES = {  # paleta categórica fija (orden fijo, nunca ciclado)
     ESCENARIOS[0][0]: "#4a4a4a",
@@ -517,7 +518,6 @@ def analisis_economico(df_esc: pd.DataFrame):
     e = REGISTRO_ECON
     t_km = e["ancho_carril"] * H_AC / 1000 * 1000 * e["densidad_mezcla"]  # t por km-carril
     filas = []
-    base = df_esc.iloc[0]
     for _, r in df_esc.iterrows():
         if r["SiO2_%"] == 0:
             continue
@@ -557,7 +557,7 @@ COL_DOSIS = {0: "#4a4a4a", 2: "#84b9f3", 3: "#257de0", 4: "#00b894", 6: "#f47230
 
 
 def fig1_reologia():
-    T = np.linspace(55, 75, 201)
+    T = np.linspace(55, 76, 211)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.6))
     for phi in DOSIS_FIG1:
         rG = razon_G(phi, D_NANO, K_G, W_AGL)
@@ -571,10 +571,10 @@ def fig1_reologia():
         ax.axvline(T_PAV, color="#b0b0b0", lw=1, ls=":")
         ax.grid(True, which="major")
         ax.set_xlabel("Temperatura (°C)")
-        ax.set_xlim(55, 75)
+        ax.set_xlim(55, 76)
     ax1.axhline(UMBRAL_ORIG, color="#222222", lw=1)
     ax1.axhline(UMBRAL_RTFO, color="#222222", lw=1, ls="-.")
-    ax1.text(75, UMBRAL_ORIG * 1.04, "AASHTO M 320: ≥ 1.0 kPa (original)", ha="right", va="bottom", fontsize=8, color="#222222")
+    ax1.text(76, UMBRAL_ORIG * 1.04, "AASHTO M 320: ≥ 1.0 kPa (original)", ha="right", va="bottom", fontsize=8, color="#222222")
     ax1.text(55.2, UMBRAL_RTFO * 0.93, "≥ 2.2 kPa (residuo RTFO, referencia)", ha="left", va="top", fontsize=8, color="#222222")
     ax1.text(T_PAV + 0.3, 6.6, f"T_pav = {T_PAV:.0f} °C\n(NIC-12, 20 mm)", fontsize=8, color=TXT2)
     ax1.set_ylabel("G*/sen δ (kPa)  — escala log")
@@ -582,12 +582,11 @@ def fig1_reologia():
     ax1.set_ylim(0.3, 8)
     for nombre, v in JNR_LIM.items():
         ax2.axhline(v, color="#222222", lw=1, ls="-." if v < 4 else "-")
-        ax2.text(74.8, v * 0.95, f"AASHTO M 332 {nombre}: ≤ {v}", fontsize=8, color="#222222", va="top", ha="right")
+        ax2.text(75.8, v * 0.95, f"AASHTO M 332 {nombre}: ≤ {v}", fontsize=8, color="#222222", va="top", ha="right")
     ax2.set_ylabel("Jnr3.2 (1/kPa)  — escala log")
     ax2.set_title("(b) Compliancia no recuperable (MSCR, 3.2 kPa)", loc="left")
     ax2.set_ylim(0.6, 30)
     ax1.legend(loc="lower left", fontsize=8.5)
-    from matplotlib.ticker import FuncFormatter, FixedLocator
     ax1.yaxis.set_major_locator(FixedLocator([0.3, 0.5, 1, 2, 3, 5, 8]))
     ax2.yaxis.set_major_locator(FixedLocator([1, 2, 3, 5, 10, 20, 30]))
     for ax in (ax1, ax2):
@@ -632,7 +631,7 @@ def fig2_nanoescala():
     ax2.axvspan(3.0, 4.0, color="#257de0", alpha=0.08, lw=0)
     ax2.axvspan(5.0, 7.0, color="#f47230", alpha=0.08, lw=0)
     ax2.text(3.5, 104, "Óptimo publicado\n3–4 %", ha="center", fontsize=8, color="#222222")
-    ax2.text(6.0, 104, "Aglomeración\n(≥ 5 %)", ha="center", fontsize=8, color="#222222")
+    ax2.text(6.0, 104, "Aglomeración\n(umbral 6.0 %)", ha="center", fontsize=8, color="#222222")
     gpk = razon_G(phi, 15, K_G, W_AGL)
     ipk = int(np.argmax(gpk))
     ax2.plot(phi[ipk], 100 * (gpk[ipk] - 1), "o", color="#257de0", ms=7, mec="white", mew=1.5, zorder=5)
@@ -650,8 +649,8 @@ def fig2_nanoescala():
     ax2.legend(loc="center left", fontsize=7.8, bbox_to_anchor=(0.0, 0.62))
     fig.suptitle("Fig. 2 — Efecto de nanoescala (área superficial específica) y penalización por aglomeración",
                  fontsize=11, x=0.01, ha="left")
-    fig.text(0.01, 0.005, "Rigidización interfacial ∝ φ_dispersa·S(d), S = 6/(ρd). Aglomeración: logística centrada en 5.0 % "
-             "(Chen et al., 2021; Ezzat et al., 2016). Mejoras independientes de T (supuesto).", fontsize=7.5, color=TXT2)
+    fig.text(0.01, 0.005, "Rigidización interfacial ∝ φ_dispersa·S(d), S = 6/(ρd). Aglomeración: transición hacia umbral del 6.0 % "
+             "(Chen et al., 2021). Mejoras independientes de T (supuesto).", fontsize=7.5, color=TXT2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
     fig.savefig(os.path.join(OUT_DIR, "fig2_efecto_nanoescala_aglomeracion.png"))
     plt.close(fig)
@@ -684,7 +683,6 @@ def fig3_ahuellamiento(df_esc, modelos):
         ax2.plot(t, eps * 1e6, color=COLORES[nombre], lw=1.6,
                  ls="--" if "aglomerada" in nombre else (":" if "micro" in nombre else "-"))
         finales.append([eps[-1] * 1e6, ev[-1] * 1e6])
-    # etiquetas de deformación permanente (viscosa) acumulada, separadas para no superponerse
     finales.sort(key=lambda v: v[0])
     y_prev = -1e9
     for y, ev_f in finales:
@@ -795,7 +793,7 @@ ensayos del AC-30 nicaragüense). La tabla de trazabilidad completa se presenta 
 
 **Condición térmica.** Se adoptó la temperatura máxima del aire de Chinandega (38.3 °C; Castillo Peralta, 2023)
 y la temperatura de pavimento a 20 mm derivada con el modelo SHRP/Superpave (61.0 °C; Huber, 1994). Las curvas
-reológicas se evaluaron entre 55 °C y 75 °C.
+reológicas se evaluaron entre 55 °C y 76 °C.
 
 **Módulo 1 — Reología Superpave con efecto de nanoescala.** La línea base del ligante se ancló en dos datos
 publicados: G*/sen δ = {G_SIN_64:.2f} kPa a 64 °C (control VG-30 de Bhat & Mir, 2019, equivalente al AC-30) y la
@@ -805,22 +803,22 @@ prácticamente newtoniano a esa temperatura. La dependencia térmica se modeló 
 (β = ln2/6 °C⁻¹, supuesto: G*/sen δ se reduce a la mitad por grado PG). El efecto de la SiO2 se descompuso en:
 (i) un refuerzo hidrodinámico volumétrico (Einstein, 1 + 2.5φv), y (ii) una rigidización interfacial
 proporcional al área superficial efectiva A = φ·[(1−p)·S(d) + p·S(D_agl)], con S(d) = 6/(ρd). Para 15 nm,
-S = {area_especifica(15):.0f} m²/g, coherente con el área BET publicada de 180–200 m²/g (Cheraghian et al., 2021;
-Taherkhani & Afroozi, 2017). La fracción aglomerada p(φ) sigue una función logística centrada en 5.0 %
-(Chen et al., 2021; Ezzat et al., 2016), con un ancho w = {W_AGL:.3f} % derivado como el que lleva el máximo de desempeño a la menor dosis
-posible ({dosis_pico(K_G, W_AGL):.2f} %). Con el 50 % de aglomeración fijado en 5.0 %, ningún ancho coloca el pico por debajo de
-≈4 %, por lo que el modelo reproduce el límite superior del óptimo publicado (3.0–4.0 %). Los coeficientes interfaciales
+S = {area_especifica(15):.0f} m²/g, coherente con el área BET publicada de 200 m²/g (Cheraghian et al., 2021;
+Taherkhani & Afroozi, 2017). La fracción aglomerada p(φ) sigue una función logística con transición centrada en 5.0 %
+hacia el umbral completo de aglomeración al 6.0 % (Chen et al., 2021), con un ancho w = {W_AGL:.3f} % derivado como
+el que lleva el máximo de desempeño a la menor dosis posible ({dosis_pico(K_G, W_AGL):.2f} %). Con este punto de transición,
+el modelo reproduce el límite superior del óptimo publicado (3.0–4.0 %). Los coeficientes interfaciales
 (k_G = {K_G:.3e}, k_J = {K_J:.3e}) se calibraron **únicamente** con Bhat & Mir (2019), el estudio con ligante más
 equivalente al AC-30, y los demás estudios se reservaron para la validación.
 
 **Módulo 2 — Deformación permanente viscoelástica.** Se empleó el modelo de Burgers de cuatro elementos
-(Maxwell + Kelvin-Voigt; Alhelyani & Zhang, 2023), integrado numéricamente (SciPy, `solve_ivp`, LSODA) en dos
+(Maxwell + Kelvin-Voigt; Huang, 2004), integrado numéricamente (SciPy, `solve_ivp`, LSODA) en dos
 escalas: (2A) en el *ligante* se simuló el ensayo MSCR (AASHTO T 350; 10 ciclos de 1 s de carga a 3.2 kPa
 y 9 s de recuperación) a 61 °C, con η1 = 1/Jnr3.2 y con E2, η2 derivados para que el módulo de pérdida del
 Burgers reproduzca el G*/sen δ del Módulo 1; (2B) en la *mezcla*, bajo pulsos haversine de 0.1 s
 (eje de 80 kN, presión de contacto de 0.70 MPa, 10 Hz) con 0.9 s de reposo. En los escenarios modificados,
 η1 se escaló en proporción inversa a la reducción de Jnr3.2 y E1 en proporción al aumento de G*/sen δ. La
-deformación viscosa del primer ciclo define el coeficiente *a* de la ley potencial ε_p = a·N^b (Kumar, 2025),
+deformación viscosa del primer ciclo define el coeficiente *a* de la ley potencial ε_p = a·N^b (Albayati et al., 2024; Huang, 2004),
 con b = {B_EXP} (supuesto) y b = 1 como cota conservadora (acumulación lineal del Burgers). La escala
 absoluta se normalizó de modo que la línea base alcance la rodera terminal (12.5 mm en una carpeta de 50 mm)
 con 10⁶ ESAL, de forma que los resultados se interpretan **en términos relativos** a la línea base.
